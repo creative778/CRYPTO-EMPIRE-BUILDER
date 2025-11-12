@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>⚡ CRYPTO EMPIRE BUILDER ⚡</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Courier New', monospace;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  color: #0ff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Animated Matrix Background */
+#matrix {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  opacity: 0.1;
+}
+
+/* Main Container */
+.game-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 20px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 15px;
+  margin-bottom: 20px;
+  border: 2px solid #0ff;
+  box-shadow: 0 0 30px rgba(0,255,255,0.3);
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px rgba(0,255,255,0.3); }
+  to { box-shadow: 0 0 40px rgba(0,255,255,0.6); }
+}
+
+h1 {
+  font-size: 3rem;
+  text-shadow: 0 0 20px #0ff, 0 0 40px #0ff;
+  margin-bottom: 10px;
+  letter-spacing: 5px;
+}
+
+.subtitle {
+  color: #f0f;
+  font-size: 1.2rem;
+  text-shadow: 0 0 10px #f0f;
+}
+
+/* Stats Dashboard */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: rgba(0,0,0,0.7);
+  border: 2px solid #0ff;
+  border-radius: 12px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0,255,255,0.4);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent, rgba(0,255,255,0.1), transparent);
+  animation: shine 3s infinite;
+}
+
+@keyframes shine {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  opacity: 0.7;
+  margin-bottom: 5px;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: bold;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.positive { color: #0f0; }
+.negative { color: #f00; }
+
+/* Main Grid */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 968px) {
+  .main-grid { grid-template-columns: 1fr; }
+}
+
+/* Panel */
+.panel {
+  background: rgba(0,0,0,0.8);
+  border: 2px solid #0ff;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 20px rgba(0,255,255,0.2);
+}
+
+.panel h2 {
+  color: #f0f;
+  margin-bottom: 15px;
+  text-shadow: 0 0 10px #f0f;
+  font-size: 1.5rem;
+  border-bottom: 2px solid #f0f;
+  padding-bottom: 10px;
+}
+
+/* Crypto List */
+.crypto-list {
+  max-height: 400px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #0ff #000;
+}
+
+.crypto-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  margin-bottom: 10px;
+  background: rgba(0,255,255,0.05);
+  border-radius: 10px;
+  border: 1px solid rgba(0,255,255,0.2);
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.crypto-item:hover {
+  background: rgba(0,255,255,0.15);
+  transform: translateX(5px);
+}
+
+.crypto-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.crypto-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  box-shadow: 0 0 15px rgba(102,126,234,0.5);
+}
+
+.crypto-details h3 {
+  color: #fff;
+  font-size: 1.1rem;
+  margin-bottom: 3px;
+}
+
+.crypto-price {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.crypto-change {
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 0.9rem;
+}
+
+/* Trade Modal */
+#tradeModal {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  background: rgba(0,0,0,0.95);
+  border: 3px solid #0ff;
+  border-radius: 20px;
+  padding: 30px;
+  min-width: 400px;
+  box-shadow: 0 0 50px rgba(0,255,255,0.5);
+  animation: modalPop 0.3s ease-out;
+}
+
+@keyframes modalPop {
+  from { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+#tradeModal.show { display: block; }
+
+.modal-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.trade-input {
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  background: rgba(0,255,255,0.1);
+  border: 2px solid #0ff;
+  border-radius: 10px;
+  color: #0ff;
+  font-size: 1.2rem;
+  font-family: 'Courier New', monospace;
+}
+
+.trade-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 15px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: 2px solid;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  text-transform: uppercase;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-buy {
+  background: rgba(0,255,0,0.2);
+  border-color: #0f0;
+  color: #0f0;
+}
+
+.btn-buy:hover {
+  background: rgba(0,255,0,0.4);
+  box-shadow: 0 0 20px #0f0;
+}
+
+.btn-sell {
+  background: rgba(255,0,0,0.2);
+  border-color: #f00;
+  color: #f00;
+}
+
+.btn-sell:hover {
+  background: rgba(255,0,0,0.4);
+  box-shadow: 0 0 20px #f00;
+}
+
+.btn-close {
+  background: rgba(255,255,255,0.1);
+  border-color: #888;
+  color: #888;
+  grid-column: 1 / -1;
+}
+
+/* Portfolio */
+.portfolio-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px;
+  background: rgba(255,0,255,0.05);
+  border-radius: 8px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,0,255,0.3);
+}
+
+/* News Feed */
+.news-feed {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.news-item {
+  padding: 12px;
+  margin-bottom: 10px;
+  background: rgba(255,255,0,0.05);
+  border-left: 3px solid #ff0;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(-100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.news-time {
+  color: #888;
+  font-size: 0.8rem;
+  margin-top: 5px;
+}
+
+/* Achievements */
+.achievements {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.achievement {
+  width: 60px;
+  height: 60px;
+  border: 2px solid #555;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: rgba(0,0,0,0.5);
+  transition: all 0.3s;
+  cursor: pointer;
+  position: relative;
+}
+
+.achievement.unlocked {
+  border-color: #ffd700;
+  box-shadow: 0 0 20px rgba(255,215,0,0.5);
+  animation: bounce 0.5s ease-out;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2) rotate(10deg); }
+}
+
+.achievement:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  background: rgba(0,0,0,0.9);
+  border: 1px solid #0ff;
+  border-radius: 5px;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  margin-bottom: 5px;
+}
+
+/* Chart Canvas */
+#priceChart {
+  width: 100%;
+  height: 200px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  margin-top: 15px;
+}
+
+/* Notifications */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 20px;
+  background: rgba(0,0,0,0.9);
+  border: 2px solid #0ff;
+  border-radius: 10px;
+  z-index: 2000;
+  min-width: 300px;
+  animation: slideInRight 0.5s ease-out;
+  box-shadow: 0 0 30px rgba(0,255,255,0.5);
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(400px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Loading Animation */
+.loading {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(0,255,255,0.3);
+  border-top-color: #0ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+</head>
+<body>
+
+<!-- Matrix Background -->
+<canvas id="matrix"></canvas>
+
+<div class="game-container">
+  <!-- Header -->
+  <header>
+    <h1>⚡ CRYPTO EMPIRE ⚡</h1>
+    <p class="subtitle">Build Your Digital Fortune</p>
+  </header>
+
+  <!-- Dashboard -->
+  <div class="dashboard">
+    <div class="stat-card">
+      <div class="stat-label">💰 CASH</div>
+      <div class="stat-value" id="cash">$10,000</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">📊 PORTFOLIO VALUE</div>
+      <div class="stat-value" id="portfolioValue">$0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">💎 TOTAL WORTH</div>
+      <div class="stat-value" id="totalWorth">$10,000</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">📈 PROFIT/LOSS</div>
+      <div class="stat-value positive" id="profitLoss">$0</div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <!-- Crypto Market -->
+    <div class="panel">
+      <h2>🪙 CRYPTO MARKET</h2>
+      <div class="crypto-list" id="cryptoList">
+        <div class="loading" style="margin: 50px auto;"></div>
+      </div>
+    </div>
+
+    <!-- Portfolio -->
+    <div class="panel">
+      <h2>💼 YOUR PORTFOLIO</h2>
+      <div id="portfolio">
+        <p style="opacity: 0.5; text-align: center; padding: 20px;">No holdings yet. Start trading!</p>
+      </div>
+    </div>
+
+    <!-- News Feed -->
+    <div class="panel">
+      <h2>📰 MARKET NEWS</h2>
+      <div class="news-feed" id="newsFeed">
+        <div class="news-item">
+          <div>🚀 Welcome to Crypto Empire! Markets are loading...</div>
+          <div class="news-time">Just now</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="panel">
+      <h2>🏆 ACHIEVEMENTS</h2>
+      <div class="achievements" id="achievements">
+        <div class="achievement" data-tooltip="First Trade">🎯</div>
+        <div class="achievement" data-tooltip="Reach $20K">💰</div>
+        <div class="achievement" data-tooltip="10 Trades">📊</div>
+        <div class="achievement" data-tooltip="Reach $50K">💎</div>
+        <div class="achievement" data-tooltip="Survive a Crash">🛡️</div>
+        <div class="achievement" data-tooltip="Reach $100K">👑</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Trade Modal -->
+<div id="tradeModal">
+  <div class="modal-header">
+    <h2 id="tradeSymbol">BTC</h2>
+    <p id="tradePrice">$0</p>
+  </div>
+  <input type="number" class="trade-input" id="tradeAmount" placeholder="Amount ($)">
+  <div class="trade-buttons">
+    <button class="btn-buy" onclick="executeTrade('buy')">BUY</button>
+    <button class="btn-sell" onclick="executeTrade('sell')">SELL</button>
+    <button class="btn-close" onclick="closeModal()">CANCEL</button>
+  </div>
+</div>
+
+<script>
+/* ============================================
+   MATRIX BACKGROUND
+   ============================================ */
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const chars = '01';
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0ff';
+  ctx.font = fontSize + 'px monospace';
+  
+  for(let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix, 50);
+
+/* ============================================
+   GAME STATE
+   ============================================ */
+let cash = 10000;
+let portfolio = {};
+let cryptoPrices = {};
+let selectedCrypto = null;
+let tradeCount = 0;
+let startingCash = 10000;
+
+const cryptos = [
+  {symbol: 'BTC', name: 'Bitcoin', icon: '₿'},
+  {symbol: 'ETH', name: 'Ethereum', icon: 'Ξ'},
+  {symbol: 'SOL', name: 'Solana', icon: '◎'},
+  {symbol: 'BNB', name: 'Binance Coin', icon: '💎'},
+  {symbol: 'XRP', name: 'Ripple', icon: '✕'},
+  {symbol: 'ADA', name: 'Cardano', icon: '₳'},
+  {symbol: 'DOGE', name: 'Dogecoin', icon: '🐕'},
+  {symbol: 'MATIC', name: 'Polygon', icon: '🟣'}
+];
+
+/* ============================================
+   FETCH REAL PRICES
+   ============================================ */
+async function fetchPrices() {
+  try {
+    const symbols = cryptos.map(c => c.symbol.toLowerCase()).join(',');
+    const response = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple,cardano,dogecoin,matic-network&vs_currencies=usd&include_24hr_change=true`);
+    const data = await response.json();
+    
+    const mapping = {
+      'BTC': 'bitcoin',
+      'ETH': 'ethereum',
+      'SOL': 'solana',
+      'BNB': 'binancecoin',
+      'XRP': 'ripple',
+      'ADA': 'cardano',
+      'DOGE': 'dogecoin',
+      'MATIC': 'matic-network'
+    };
+    
+    cryptos.forEach(crypto => {
+      const id = mapping[crypto.symbol];
+      if(data[id]) {
+        cryptoPrices[crypto.symbol] = {
+          price: data[id].usd,
+          change: data[id].usd_24h_change || 0
+        };
+      }
+    });
+    
+    renderCryptoList();
+    updateDashboard();
+  } catch(e) {
+    console.error('Price fetch failed:', e);
+    // Fallback to simulated prices
+    cryptos.forEach(c => {
+      cryptoPrices[c.symbol] = {
+        price: Math.random() * 1000 + 100,
+        change: (Math.random() - 0.5) * 10
+      };
+    });
+    renderCryptoList();
+  }
+}
+
+/* ============================================
+   RENDER CRYPTO LIST
+   ============================================ */
+function renderCryptoList() {
+  const list = document.getElementById('cryptoList');
+  list.innerHTML = cryptos.map(crypto => {
+    const data = cryptoPrices[crypto.symbol] || {price: 0, change: 0};
+    const changeClass = data.change >= 0 ? 'positive' : 'negative';
+    const changeSymbol = data.change >= 0 ? '+' : '';
+    
+    return `
+      <div class="crypto-item" onclick="openTrade('${crypto.symbol}')">
+        <div class="crypto-info">
+          <div class="crypto-icon">${crypto.icon}</div>
+          <div class="crypto-details">
+            <h3>${crypto.name}</h3>
+            <div class="crypto-price">$${data.price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+          </div>
+        </div>
+        <div class="crypto-change ${changeClass}">
+          ${changeSymbol}${data.change.toFixed(2)}%
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================
+   TRADE MODAL
+   ============================================ */
+function openTrade(symbol) {
+  selectedCrypto = symbol;
+  const crypto = cryptos.find(c => c.symbol === symbol);
+  const price = cryptoPrices[symbol].price;
+  
+  document.getElementById('tradeSymbol').textContent = crypto.name;
+  document.getElementById('tradePrice').textContent = `$${price.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+  document.getElementById('tradeAmount').value = '';
+  document.getElementById('tradeModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('tradeModal').classList.remove('show');
+}
+
+function executeTrade(action) {
+  const amount = parseFloat(document.getElementById('tradeAmount').value);
+  if(!amount || amount <= 0) {
+    showNotification('❌ Invalid amount', 'negative');
+    return;
+  }
+  
+  const price = cryptoPrices[selectedCrypto].price;
+  
+  if(action === 'buy') {
+    if(amount > cash) {
+      showNotification('❌ Insufficient cash', 'negative');
+      return;
+    }
+    const units = amount / price;
+    portfolio[selectedCrypto] = (portfolio[selectedCrypto] || 0) + units;
+    cash -= amount;
+    showNotification(`✅ Bought ${units.toFixed(4)} ${selectedCrypto}`, 'positive');
+    playSound(600, 0.1);
+  } else {
+    const units = amount / price;
+    if(!portfolio[selectedCrypto] || portfolio[selectedCrypto] < units) {
+      showNotification('❌ Insufficient holdings', 'negative');
+      return;
+    }
+    portfolio[selectedCrypto] -= units;
+    if(portfolio[selectedCrypto] < 0.0001) delete portfolio[selectedCrypto];
+    cash += amount;
+    showNotification(`✅ Sold ${units.toFixed(4)} ${selectedCrypto}`, 'positive');
+    playSound(400, 0.1);
+  }
+  
+  tradeCount++;
+  checkAchievements();
+  updateDashboard();
+  updatePortfolio();
+  closeModal();
+}
+
+/* ============================================
+   UPDATE DASHBOARD
+   ============================================ */
+function updateDashboard() {
+  let portfolioValue = 0;
+  Object.keys(portfolio).forEach(symbol => {
+    portfolioValue += portfolio[symbol] * cryptoPrices[symbol].price;
+  });
+  
+  const totalWorth = cash + portfolioValue;
+  const profitLoss = totalWorth - startingCash;
+  
+  document.getElementById('cash').textContent = `$${cash.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+  document.getElementById('portfolioValue').textContent = `$${portfolioValue.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+  document.getElementById('totalWorth').textContent = `$${totalWorth.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+  
+  const plEl = document.getElementById('profitLoss');
+  plEl.textContent = `${profitLoss >= 0 ? '+' : ''}$${profitLoss.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+  plEl.className = `stat-value ${profitLoss >= 0 ? 'positive' : 'negative'}`;
+}
+
+function updatePortfolio() {
+  const container = document.getElementById('portfolio');
+  const holdings = Object.keys(portfolio);
+  
+  if(holdings.length === 0) {
+    container.innerHTML = '<p style="opacity: 0.5; text-align: center; padding: 20px;">No holdings yet. Start trading!</p>';
+    return;
+  }
+  
+  container.innerHTML = holdings.map(symbol => {
+    const units = portfolio[symbol];
+    const price = cryptoPrices[symbol].price;
+    const value = units * price;
+    const crypto = cryptos.find(c => c.symbol === symbol);
+    
+    return `
+      <div class="portfolio-item">
+        <div>
+          <div style="font-weight: bold;">${crypto.icon} ${symbol}</div>
+          <div style="opacity: 0.7; font-size: 0.9rem;">${units.toFixed(4)} units</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-weight: bold; color: #0ff;">$${value.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+          <div style="opacity: 0.7; font-size: 0.9rem;">@$${price.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* ============================================
+   ACHIEVEMENTS
+   ============================================ */
+const achievementsList = [
+  {id: 0, condition: () => tradeCount >= 1},
+  {id: 1, condition: () => cash + getPortfolioValue() >= 20000},
+  {id: 2, condition: () => tradeCount >= 10},
+  {id: 3, condition: () => cash + getPortfolioValue() >= 50000},
+  {id: 4, condition: () => tradeCount >= 5}, // Placeholder
+  {id: 5, condition: () => cash + getPortfolioValue() >= 100000}
+];
+
+function getPortfolioValue() {
+  return Object.keys(portfolio).reduce((sum, symbol) => {
+    return sum + (portfolio[symbol] * cryptoPrices[symbol].price);
+  }, 0);
+}
+
+function checkAchievements() {
+  const achievements = document.querySelectorAll('.achievement');
+  achievementsList.forEach(ach => {
+    if(ach.condition() && !achievements[ach.id].classList.contains('unlocked')) {
+      achievements[ach.id].classList.add('unlocked');
+      showNotification('🏆 Achievement Unlocked!', 'positive');
+      playSound(800, 0.3);
+    }
+  });
+}
+
+/* ============================================
+   NEWS FEED
+   ============================================ */
+const newsTemplates = [
+  '🚀 {symbol} pumping! Up {change}% in the last hour',
+  '📉 Market correction: {symbol} down {change}%',
+  '💎 Whales accumulating {symbol}',
+  '⚡ Lightning-fast gains on {symbol}',
+  '🔥 {symbol} breaking resistance levels',
+  '📊 Analysts predict {symbol} rally'
+];
+
+function addNews() {
+  const symbol = cryptos[Math.floor(Math.random() * cryptos.length)].symbol;
+  const change = (Math.random() * 20 - 10).toFixed(1);
+  const template = newsTemplates[Math.floor(Math.random() * newsTemplates.length)];
+  const news = template.replace('{symbol}', symbol).replace('{change}', Math.abs(change));
+  
+  const feed = document.getElementById('newsFeed');
+  const item = document.createElement('div');
+  item.className = 'news-item';
+  item.innerHTML = `
+    <div>${news}</div>
+    <div class="news-time">Just now</div>
+  `;
+  feed.insertBefore(item, feed.firstChild);
+  
+  // Keep only last 10 news
+  while(feed.children.length > 10) feed.lastChild.remove();
+}
+
+/* ============================================
+   NOTIFICATIONS
+   ============================================ */
+function showNotification(message, type) {
+  const notif = document.createElement('div');
+  notif.className = 'notification';
+  notif.style.borderColor = type === 'positive' ? '#0f0' : '#f00';
+  notif.textContent = message;
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 3000);
+}
+
+/* ============================================
+   SOUND
+   ============================================ */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(freq, duration) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+/* ============================================
+   MARKET SIMULATION
+   ============================================ */
+function simulateMarket() {
+  Object.keys(cryptoPrices).forEach(symbol => {
+    const volatility = 0.02;
+    const change = (Math.random() - 0.5) * volatility;
+    cryptoPrices[symbol].price *= (1 + change);
+    cryptoPrices[symbol].change = ((cryptoPrices[symbol].change || 0) * 0.9) + (change * 100);
+  });
+  renderCryptoList();
+  updateDashboard();
+  updatePortfolio();
+}
+
+/* ============================================
+   INIT
+   ============================================ */
+fetchPrices();
+setInterval(simulateMarket, 3000); // Price updates every 3s
+setInterval(addNews, 8000); // News every 8s
+setInterval(fetchPrices, 60000); // Real price refresh every minute
+</script>
+
+</body>
+</html>
